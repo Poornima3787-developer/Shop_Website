@@ -9,6 +9,7 @@ class User{
     this.email=email;
     this.cart=cart;
   }
+
   addToCart(product){
   const cartProductIndex=this.cart.items.findIndex(cp=>{
    return cp.productId.toString()===product._id.toString();
@@ -53,10 +54,34 @@ deleteItemFromCart(productId){
   
 }
 
+addOrder(){
+ const db=getdb();
+ return this.getCart().then(products=>{
+ const order={
+  items:products,
+  user:{
+    _id:new ObjectId(this._id),
+    name:this.name,
+  }
+ }
+ return  db.collection('orders').insertOne(order);
+}).then(result=>{
+  this.cart={items:[]};
+  return db.collection('users')
+  .updatedOne({_id:new ObjectId(this._id)},{$set:{cart:{items:[]}}});
+ })
+}
+
+getOrders(){
+  const db=getdb();
+  return db.collection('orders').find({'user._id':new ObjectId(this._id)}).toArray();
+}
+
   save(){
     const db=getdb();
     return db.collection('users').insertOne(this);
   }
+
   static findById(userId){
    const db=getdb;
    return db.collection('user').find({_id:new ObjectId(userId)}).next();

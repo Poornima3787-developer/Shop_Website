@@ -63,5 +63,22 @@ exports.postCartDelete=(req,res)=>{
   }).catch(err=>{
     console.log(err);
   })
+}
 
+exports.postOrder=(req,res)=>{
+  let fetchedCart;
+  req.user.addOrder()
+  .then(result=>{
+    res.redirect('/orders');
+  }).catch(err=>{
+    console.log(err);
+  })
+}
+
+exports.getOrders=(req,res)=>{
+  req.user.getOrders().then(orders=>{
+    res.status(200).json(orders);
+  }).catch(err=>{
+    console.log(err);
+  })
 }
