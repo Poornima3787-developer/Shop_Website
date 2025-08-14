@@ -1,9 +1,18 @@
 const Product=require('../model/product');
 
+exports.getAddProduct=(req,res)=>{
+
+}
+
 exports.addProduct=(req,res)=>{
   const {title,price,description,imageUrl}=req.body;
-  const product=new Product({title,price,description,imageUrl,null,
-    req.user._id});
+  const product=new Product({
+    title:title,
+    price:price,
+    description:description,
+    imageUrl:imageUrl,
+    userId:req.user
+  });
   product.save().then(result=>{
    res.status(201).json({
         message: 'Product created successfully',
@@ -16,7 +25,9 @@ exports.addProduct=(req,res)=>{
 }
 
 exports.getProducts=(req,res)=>{
-  Product.fetchAll()
+  Product.find()
+  // .select('title price-_id')
+  // .populate('userId','name')
   .then(products=>{
     res.status(200).json(products);
     })
@@ -50,8 +61,15 @@ exports.postEditProduct=(req,res)=>{
   const updatedPrice=req.body.price;
   const updatedDesc=req.body.description;
   const updatedImageUrl=req.body.imageUrl;
-   const product=new Product(updatedTitle,updatedPrice,updatedDesc,updatedImageUrl,prodId);
-product.save().then(()=>{
+  
+  Product.findById(prodId).then(product=>{
+    product.title=updatedTitle;
+    product.price=updatedPrice;
+    product.description=updatedDesc;
+    product.imageUrl=updatedImageUrl;
+    return product.save()
+  })
+.then(()=>{
   res.status(200).json({ message: 'Product updated successfully' });
 }).catch(err=>{
     console.log(err);
@@ -61,7 +79,7 @@ product.save().then(()=>{
 
 exports.postdeleteProduct=(req,res)=>{
   const prodId=req.body.productId;
-  Product.deleteById(prodId)
+  Product.findByIdAndDelete(prodId)
   .then(()=>{
     res.status(200).json({ message: 'Product deleted successfully' });
   }).catch(err=>{

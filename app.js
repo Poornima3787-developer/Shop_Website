@@ -1,7 +1,10 @@
+require('dotenv').config();
+
 const express=require('express');
 const app=express();
 
-const mongoConnect=require('./utilis/db-connection').mongoConnect;
+const mongoose=require('mongoose');
+
 const adminRoutes=require('./routes/adminRoutes');
 const shopRoutes=require('./routes/shopRoutes');
 
@@ -13,7 +16,7 @@ app.use(express.static(path.join(__dirname,'public')));
 app.use((req,res,next)=>{
   User.findById(1)
   .then(user=>{
-    req.user=new User(user.name,user.email,user._id,user.cart);
+    req.user=user;
     next();
   }).catch(err=>{
     console.log(err);
@@ -23,6 +26,20 @@ app.use((req,res,next)=>{
 app.use('/admin',adminRoutes);
 app.use(shopRoutes);
 
-mongoConnect(()=>{
-  app.listen(3000);
+mongoose.connect(process.env.URL).then(result=>{
+  User.findOne().then(user=>{
+    if(!user){
+const user=new User({
+    username:'poor',
+    email:'poor@gmail.com',
+    cart:{
+      items:[]
+    }
+  });
+  user.save();
+    }
+  })
+  app.listen(3000)
+}).catch(err=>{
+  console.log(err);
 })

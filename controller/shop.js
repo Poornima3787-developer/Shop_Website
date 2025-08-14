@@ -1,7 +1,7 @@
 const Product=require('../model/product');
 
 exports.getProducts=(req,res)=>{
-  Product.fetchAll()
+  Product.find()
   .then(products=>{
     res.status(200).json(products);
   }).catch(err=>{
@@ -11,7 +11,7 @@ exports.getProducts=(req,res)=>{
 }
 
 exports.getIndex=(req,res)=>{
-  Product.fetchAll()
+  Product.find()
   .then(products=>{
     res.status(200).json(products);
   }).catch(err=>{
@@ -47,8 +47,10 @@ exports.postCart=(req,res)=>{
 }
 
 exports.getCart=(req,res)=>{
-  req.user.getCart()
-  .then(products=>{
+  req.user.populate('cart.items.productId')
+  .execPopulate()
+  .then(user=>{
+    const products=user.cart.items;
     res.status(200).json(products);
   }).catch(err=>{
     console.log(err);
