@@ -1,4 +1,6 @@
 const Product=require('../model/product');
+const Order=require('../model/order');
+const product = require('../model/product');
 
 exports.getProducts=(req,res)=>{
   Product.find()
@@ -68,9 +70,21 @@ exports.postCartDelete=(req,res)=>{
 }
 
 exports.postOrder=(req,res)=>{
-  let fetchedCart;
-  req.user.addOrder()
-  .then(result=>{
+   req.user.populate('cart.items.productId')
+  .execPopulate()
+  .then(user=>{
+    const products=user.cart.items.map(i=>{
+      return {quantity:i.quantity,product:i.productId};
+    });
+    const order=new Order({
+    user:{
+      username:req.user.username,
+      userId:req.user
+    },
+    products :products
+  });
+  return order.save();
+  }).then(result=>{
     res.redirect('/orders');
   }).catch(err=>{
     console.log(err);
