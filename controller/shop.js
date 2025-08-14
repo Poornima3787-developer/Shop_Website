@@ -59,7 +59,7 @@ exports.getCart=(req,res)=>{
 
 exports.postCartDelete=(req,res)=>{
   const prodId=req.body.productId;
-  req.user.deleteItemFromCart(prodId)
+  req.user.removeFromCart(prodId)
   .then(result=>{
     res.redirect('/cart');
   }).catch(err=>{
